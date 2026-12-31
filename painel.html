@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="senha" content="{{SENHA}}">
+<title>Gestor de roubos</title>
+<link rel="icon" href="data:,">
+<style nonce="{{NONCE}}">
+:root{color-scheme:dark;--fundo:#0a0a0a;--superficie:#171717;--tinta:#f7f7f7;--apoio:#a8a8a8;--linha:#363636;--claro:#2b2b2b;--media:#404040;--neutro:#5e5e5e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:15px/22px "Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,p{margin:0}
+h1{font-size:34px;line-height:40px;letter-spacing:-.01em}
+h2{font-size:20px;line-height:28px;font-weight:600}
+.apoio{color:var(--apoio);font-size:14px;line-height:20px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
+.bt{border:1px solid var(--linha);border-radius:8px;padding:10px 16px;font-weight:600;background:var(--superficie);white-space:nowrap}
+.bt:hover{background:var(--claro)}
+.bt.cheio{background:#fff;border-color:#fff;color:var(--fundo)}
+.bt.cheio:hover{background:#dcdcdc}
+.bt:disabled{opacity:.5;cursor:default}
+header{background:var(--superficie);padding:0 40px;display:flex;flex-wrap:wrap;align-items:center;gap:0 40px;min-height:72px}
+header strong{font-size:20px;font-weight:600}
+nav{display:flex;gap:28px;align-self:stretch}
+nav button{padding:22px 2px 19px;border-bottom:3px solid transparent;color:var(--apoio)}
+nav button:hover{color:var(--tinta)}
+nav [aria-selected=true]{color:var(--tinta);font-weight:600;border-color:#fff}
+.estado{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ponto{width:10px;height:10px;border-radius:50%;border:2px solid var(--apoio)}
+.ligado .ponto{background:#fff;border-color:#fff}
+main{max-width:1440px;margin:auto;padding:32px 40px;display:grid;gap:24px}
+.cartao{background:var(--superficie);border-radius:12px;min-width:0}
+.dentro{padding:24px}
+.entre{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px}
+.faixa{display:flex;gap:4px;height:28px;margin:16px 0}
+.faixa i{border-radius:4px;background:var(--neutro);min-width:6px}
+.faixa i.fora{background:#fff}
+.legenda{display:flex;justify-content:space-between;gap:24px}
+.legenda>:last-child:not(:first-child){text-align:right}
+.legenda b,.forte{font-weight:600}
+.avisos{border:1px solid var(--linha);border-radius:12px;padding:14px 20px}
+.avisos summary{cursor:pointer;font-weight:600}
+.avisos ul{margin:8px 0 0;padding-left:20px;color:var(--apoio)}
+.duas{display:grid;grid-template-columns:minmax(0,856fr) minmax(0,480fr);gap:24px;align-items:start}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;padding:16px 20px}
+.filtros button{background:var(--fundo);border-radius:8px;padding:8px 14px;font-size:13px;line-height:18px;font-weight:600}
+.filtros button:hover{background:var(--claro)}
+.filtros [aria-pressed=true]{background:var(--tinta);color:var(--fundo)}
+.linha{display:grid;grid-template-columns:68px minmax(0,1fr) 140px 108px;gap:20px;align-items:center;width:100%;padding:13px 20px;border-top:1px solid var(--linha)}
+.linha:hover{background:#1f1f1f}
+.linha[aria-current=true]{background:var(--claro)}
+.linha:focus-visible{outline-offset:-2px}
+.linha span{overflow-wrap:anywhere}
+.linha.simples{grid-template-columns:minmax(0,1fr) 130px 108px}
+.linha .corta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.etq{display:inline-block;border-radius:6px;padding:4px 10px;font-size:13px;line-height:18px;font-weight:600;background:var(--media)}
+.etq.alta{background:#fff;color:var(--fundo)}
+.vazio{padding:32px 24px;border-top:1px solid var(--linha);color:var(--apoio)}
+.pe{padding:16px 20px;border-top:1px solid var(--linha)}
+.detalhe{position:sticky;top:24px;max-height:calc(100vh - 48px);min-height:320px;display:flex;flex-direction:column;gap:18px;padding:24px}
+.compara{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.compara>div{border-radius:8px;padding:12px 14px;background:var(--claro);overflow-wrap:anywhere}
+.compara .fora{background:#fff;color:var(--fundo)}
+.compara .fora .apoio{color:#444}
+.chat{flex:1;min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;scrollbar-color:var(--neutro) transparent}
+.balao{max-width:78%;align-self:flex-start;background:var(--fundo);border-radius:10px;padding:10px 14px;overflow-wrap:anywhere;white-space:pre-wrap}
+.balao.bot{align-self:flex-end;background:var(--claro)}
+.balao.caso{box-shadow:inset 0 0 0 2px #fff}
+.balao small{display:block;font-size:13px;line-height:18px;font-weight:600;color:var(--apoio)}
+.acoes{display:flex;flex-wrap:wrap;gap:12px}
+.tab{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:13px 20px;border-top:1px solid var(--linha);vertical-align:middle}
+th{border-top:0;font-size:13px;color:var(--apoio);font-weight:600;white-space:nowrap}
+td{overflow-wrap:anywhere;min-width:90px}
+.num{text-align:right}
+dialog{background:var(--superficie);color:var(--tinta);border:1px solid var(--linha);border-radius:12px;padding:24px;width:min(460px,calc(100vw - 32px))}
+dialog::backdrop{background:#000a}
+dialog p{margin:8px 0 20px;overflow-wrap:anywhere}
+#recado{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:var(--fundo);border-radius:8px;padding:12px 18px;font-weight:600;max-width:calc(100vw - 32px);overflow-wrap:anywhere}
+.pilha{display:grid;gap:24px;min-width:0;align-content:start}
+.pilha.curta{gap:16px}
+.pilha.curta>.bt{justify-self:start}
+a.bt{display:inline-block;color:inherit;text-decoration:none}
+.erro{border:1px solid #fff;border-radius:8px;padding:12px 16px;font-weight:600}
+.item{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:13px 24px;border-top:1px solid var(--linha)}
+.item>:first-child{min-width:0;overflow-wrap:anywhere}
+.item>:last-child{flex-shrink:0}
+.solta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:28px 24px;border:1px dashed var(--neutro)}
+.solta.em-cima{border-color:#fff;background:var(--claro)}
+.sem-linha{border-top:0}
+.progresso{height:12px;border-radius:4px;background:var(--media);overflow:hidden}
+.progresso i{display:block;height:100%;background:#fff}
+.ativ{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:baseline}
+.campo{display:grid;gap:6px;min-width:0}
+.campo>span{font-size:13px;line-height:18px;font-weight:600}
+.campo input{font:inherit;color:inherit;background:var(--fundo);border:1px solid var(--neutro);border-radius:8px;padding:11px 14px;width:100%;min-width:0}
+.adicionar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.adicionar:has([name=dias]){grid-template-columns:220px auto;justify-content:start}
+.ficha{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--claro);border-radius:8px;padding:4px 6px 4px 14px;overflow-wrap:anywhere}
+.ficha button{color:var(--apoio);font-size:14px;padding:8px;border-radius:6px}
+.ficha button:hover{color:var(--tinta)}
+.passo-a-passo{display:grid;grid-template-columns:400px minmax(0,1fr);gap:24px;align-items:start}
+.passos{list-style:none;margin:0;padding:0;overflow:hidden}
+.passos button{display:flex;gap:16px;align-items:center;width:100%;padding:16px 24px}
+.passos li+li{border-top:1px solid var(--linha)}
+.passos button:disabled{cursor:default}
+.passos button:focus-visible{outline-offset:-2px}
+.passos [aria-current]{background:var(--claro)}
+.passos button>:last-child>*{display:block}
+dialog .campos{display:grid;gap:16px;margin-bottom:20px}
+dialog .campos:empty{display:none}
+.numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:hidden}
+.numeros button{padding:22px 24px;display:grid;gap:2px;align-content:start}
+.numeros button+button{border-left:1px solid var(--linha)}
+.numeros button:hover{background:#1f1f1f}
+.numeros button:focus-visible,.sub button:focus-visible{outline-offset:-2px}
+.numeros b{font-size:32px;line-height:38px;font-weight:600;letter-spacing:-.01em}
+.sub{display:flex;flex-wrap:wrap;gap:4px;background:var(--superficie);border-radius:10px;padding:4px;justify-self:start}
+.sub button{padding:8px 16px;border-radius:7px;color:var(--apoio);font-weight:600}
+.sub button:hover{color:var(--tinta)}
+.sub [aria-pressed=true]{background:var(--claro);color:var(--tinta)}
+.conta{display:inline-block;margin-left:8px;min-width:22px;padding:1px 6px;border-radius:11px;background:#fff;color:var(--fundo);font-size:13px;line-height:20px;font-weight:600;text-align:center}
+.busca{padding:0 20px 16px}
+.busca input{font:inherit;color:inherit;background:var(--fundo);border:1px solid var(--neutro);border-radius:8px;padding:9px 14px;width:100%}
+.busca input::placeholder{color:var(--apoio)}
+.fatos{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;margin:0}
+.fatos dt{color:var(--apoio)}
+.fatos dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:1000px){.duas{grid-template-columns:minmax(0,1fr)}.detalhe{position:static;max-height:80vh}}
+@media(max-width:700px){header{padding:14px 16px 0}nav{order:3;width:100%}nav button{padding:14px 2px 11px}main{padding:24px 16px}h1{font-size:28px;line-height:34px}
+.linha{grid-template-columns:68px minmax(0,1fr);gap:4px 12px}.linha .cli{grid-column:2}.linha .qdo{grid-column:2}.linha.simples{grid-template-columns:minmax(0,1fr) auto}.linha.simples .qdo{grid-column:1}.numeros{grid-template-columns:1fr 1fr}.numeros button{padding:16px 18px}.numeros button:nth-child(3){border-left:0}.numeros button:nth-child(n+3){border-top:1px solid var(--linha)}.dentro,.detalhe{padding:18px}.estado .nomebot{display:none}}
+@media(max-width:1000px){.passo-a-passo{grid-template-columns:minmax(0,1fr)}nav{overflow-x:auto;gap:22px}nav button{white-space:nowrap}}
+@media(max-width:700px){.item{padding:13px 18px}.adicionar:has([name=dias]){grid-template-columns:minmax(0,1fr) auto}}
+</style>
+</head>
+<body>
+<header>
+  <strong>Gestor de roubos</strong>
+  <nav role="tablist" aria-label="Partes do painel" id="abas"></nav>
+  <div class="estado" id="estado" role="status"><span class="ponto"></span><span id="estado-texto">Carregando</span></div>
+  <button class="bt" id="chave-geral" hidden></button>
+</header>
+<main id="painel" role="tabpanel">
+  <div class="entre"><div><h1 id="titulo">Carregando</h1><p class="apoio" id="subtitulo"></p></div><div class="acoes" id="topo-acoes"></div></div>
+  <div class="sub" id="sub" role="group" aria-label="Partes dos ajustes" hidden></div>
+  <p class="erro" id="erro-monitor" role="alert" hidden></p>
+  <details class="avisos" id="avisos" hidden><summary></summary><ul></ul></details>
+  <section class="cartao dentro" id="faixa-pix" hidden>
+    <div class="entre"><h2>Quem recebe os seus Pix</h2><span class="apoio" id="total-pix"></span></div>
+    <div id="pix"></div>
+  </section>
+  <div class="pilha" id="v-resumo" hidden></div>
+  <div class="duas" id="v-pagamentos" hidden>
+    <section class="cartao" aria-label="Lista de clientes"><div class="filtros" id="filtros-pg"></div><div class="busca"><input type="search" id="busca-pg" placeholder="Procurar cliente" aria-label="Procurar cliente" autocomplete="off" spellcheck="false"></div><div id="lista-pg"></div></section>
+    <section class="cartao detalhe" id="detalhe-pg" aria-label="Conversa do pagamento"></section>
+  </div>
+  <div class="duas" id="v-casos" hidden>
+    <section class="cartao" aria-label="Lista de alertas"><div class="filtros" id="filtros"></div><div id="lista"></div></section>
+    <section class="cartao detalhe" id="detalhe" aria-label="Conversa do caso"></section>
+  </div>
+  <section class="cartao" id="v-recebedores" hidden></section>
+  <div class="pilha" id="v-vendas" hidden>
+    <section class="cartao" id="plataforma-conta"></section>
+    <section class="cartao" id="plataforma-vendas"></section>
+    <section class="cartao solta" id="solta"><div><b class="forte">Opcional: arraste um CSV da plataforma para cá</b><p class="apoio">Precisa ter a data e o ID do Telegram, o usuário ou o txid. Um arquivo de mesmo nome substitui o anterior.</p></div>
+      <button class="bt cheio" id="importar">Escolher arquivo</button><input type="file" id="arquivo" accept=".csv,.txt" hidden></section>
+    <section class="cartao" id="tabela-vendas"></section>
+  </div>
+  <div class="duas" id="v-monitor" hidden></div>
+  <div class="duas" id="v-config" hidden></div>
+  <div class="passo-a-passo" id="v-inicio" hidden></div>
+</main>
+<dialog id="caixa"><form method="dialog"><h2></h2><p></p><div class="campos"></div><p class="erro" role="alert" hidden></p><div class="acoes"><button class="bt cheio" type="submit"></button><button class="bt" type="button">Cancelar</button></div></form></dialog>
+<div id="recado" role="status" hidden></div>
+<script nonce="{{NONCE}}">
+"use strict";
+const $ = id => document.getElementById(id);
+const SENHA = document.querySelector("meta[name=senha]").content;
+const ABAS = {resumo: "Início", pagamentos: "Clientes", casos: "Alertas", vendas: "Vendas", config: "Ajustes"};
+const SUB = {config: "Preferências", recebedores: "Quem recebe", monitor: "Conexão"};  // partes de Ajustes
+const VISTAS = [...new Set([...Object.keys(ABAS), ...Object.keys(SUB)])];
+const CAMPOS = {
+  TG_API_ID: ["api_id do Telegram", "Só números. Fica em my.telegram.org, na parte “API development tools”."],
+  TG_API_HASH: ["api_hash do Telegram", "Fica em my.telegram.org, ao lado do api_id."],
+  BOT_TOKEN: ["Token do bot de vendas", "No @BotFather, em /mybots, API Token. Não clique em Revoke: isso desliga a plataforma do bot."],
+  ANTHROPIC_API_KEY: ["Chave da IA (opcional)", "Crie em platform.claude.com. Sem ela, só a leitura dos relatos fica de fora."]};
+let D = null, E = null, brutoD = "", brutoE = "", aba = "resumo", filtro = "todos", limite = 50, escolhido = null, relogio;
+let passo = null, verificado = null, ocupado = false;  // passo != null: primeiro acesso em andamento
+
+// Todo texto entra como texto puro: mensagem de cliente nunca vira código da página.
+function el(tag, props = {}, ...filhos) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === false || v === null || v === undefined) continue;
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? (k.startsWith("aria-") ? "true" : "") : v);
+  }
+  n.append(...filhos.filter(f => f !== null && f !== undefined));
+  return n;
+}
+const botao = (texto, fazer, cheio, props = {}) => el("button", {class: "bt" + (cheio ? " cheio" : ""), type: "button", onclick: fazer, ...props}, texto);
+const cabeca = (t, s) => el("div", {}, el("h2", {}, t), s ? el("p", {class: "apoio"}, s) : null);
+const plural = (n, um, varios) => `${n.toLocaleString("pt-BR")} ${n === 1 ? um : varios}`;
+function quando(ts) {
+  const d = new Date(ts * 1000), hoje = new Date(), ontem = new Date();
+  ontem.setDate(hoje.getDate() - 1);
+  const h = d.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"});
+  if (d.toDateString() === hoje.toDateString()) return `Hoje, ${h}`;
+  if (d.toDateString() === ontem.toDateString()) return `Ontem, ${h}`;
+  const ano = d.getFullYear() === hoje.getFullYear() ? {} : {year: "2-digit"};
+  return `${d.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit", ...ano})}, ${h}`;
+}
+function recado(t) {
+  $("recado").textContent = t; $("recado").hidden = false;
+  clearTimeout(relogio); relogio = setTimeout(() => $("recado").hidden = true, 6000);
+}
+async function pedir(url, opcoes) {
+  let r;
+  try { r = await fetch(url, opcoes); }
+  catch { throw new Error("O programa foi fechado. Abra de novo pelo Abrir monitor.bat."); }
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.erro);
+  return j;
+}
+const enviar = (url, corpo) => pedir(url, {method: "POST", headers: {"X-Painel": SENHA}, body: corpo});
+const mandar = async (url, dados = {}) => (await enviar(url, JSON.stringify(dados))).mensagem;
+async function mudar(url, corpo, aviso) {
+  try { await mandar(url, corpo); await tudo(); if (aviso) recado(aviso); }
+  catch (e) { recado(e.message); await verEstado(); }
+}
+// Enquanto um comando demora, os botões dele ficam travados.
+async function demorado(fazer) {
+  if (ocupado) return;
+  ocupado = true; desenhar();
+  try { await fazer(); } catch (e) { recado(e.message); }
+  ocupado = false; await tudo(); desenhar();
+}
+
+// Caixa de confirmação; com campos, vira um formulário pequeno.
+function perguntar({titulo, texto, sim, campos = [], fazer}) {
+  const d = $("caixa"), f = d.querySelector("form"), [t, erro] = d.querySelectorAll("p"), [ok, nao] = d.querySelectorAll(".acoes .bt");
+  d.querySelector("h2").textContent = titulo; t.textContent = texto; erro.hidden = true; ok.textContent = sim; ok.disabled = false;
+  d.querySelector(".campos").replaceChildren(...campos);
+  nao.onclick = () => d.close();
+  f.onsubmit = async e => {
+    e.preventDefault(); ok.disabled = true;
+    try { await fazer(f); d.close(); } catch (x) { erro.textContent = x.message; erro.hidden = false; }
+    ok.disabled = false;
+  };
+  d.onclose = () => d.querySelector(".campos").replaceChildren();  // não deixa chave digitada na página
+  d.showModal(); (campos.length ? d.querySelector("input") : nao).focus();
+}
+function campo(nome, rotulo, ajuda, props = {}) {
+  return el("label", {class: "campo"}, el("span", {}, rotulo), el("input", {name: nome, autocomplete: "off", spellcheck: "false", ...props}), ajuda ? el("small", {class: "apoio"}, ajuda) : null);
+}
+const campoChave = (k, ajuda) => campo(k, CAMPOS[k][0], ajuda ?? CAMPOS[k][1], k === "TG_API_ID" ? {inputmode: "numeric"} : {type: "password", autocomplete: "new-password"});
+
+// ---------- leitura
+async function verEstado() {
+  let novo;
+  try { novo = await pedir("/api/estado"); }
+  catch (e) { brutoE = ""; $("estado").classList.remove("ligado"); $("estado-texto").textContent = "Programa fechado"; $("chave-geral").hidden = true; if (!E) $("titulo").textContent = e.message; return; }
+  if (E && E.execucao !== novo.execucao) return location.reload();
+  const primeira = !E, texto = JSON.stringify(novo);
+  E = novo;
+  if (primeira && E.faltam.length) passo = E.faltam.some(k => k !== "BOT_TOKEN") ? 0 : 1;
+  else if (primeira && !E.acesso_feito) passo = 2;
+  if (texto !== brutoE) { brutoE = texto; if (D) desenhar(); }
+}
+async function verDados() {
+  let novo;
+  try { novo = await pedir("/api/dados"); } catch { return; }
+  delete novo.ligado; delete novo.bot;
+  const texto = JSON.stringify(novo);
+  if (aba === "vendas") verPlataforma();
+  if (texto !== brutoD) { brutoD = texto; D = novo; if (E) desenhar(); }
+}
+async function tudo() { await Promise.all([verEstado(), verDados()]); }
+
+// ---------- topo
+for (const [n, nome] of Object.entries(ABAS)) {
+  $("abas").append(el("button", {role: "tab", id: "t-" + n, "aria-controls": "painel", onclick: () => irPara(n), onkeydown: e => {
+    const p = {ArrowRight: 1, ArrowLeft: -1}[e.key], l = Object.keys(ABAS);
+    if (p) { const v = l[(l.indexOf(n) + p + l.length) % l.length]; irPara(v); $("t-" + v).focus(); }
+  }}, nome));
+}
+for (const [n, nome] of Object.entries(SUB)) $("sub").append(el("button", {type: "button", id: "s-" + n, onclick: () => irPara(n)}, nome));
+function irPara(n) { aba = n; assinaturas = {}; if (D && E) desenhar(); if (n === "vendas") verPlataforma(); }
+const LIGADO = () => E.situacao === "ligado";
+function desenharTopo() {
+  const s = E.situacao, bot = E.bot ? ` @${E.bot}` : "";
+  $("estado").classList.toggle("ligado", LIGADO() && E.conectado);
+  const texto = {ligado: E.conectado ? "Monitorando" : "Sem internet, tentando de novo", ligando: "Ligando", desligado: "Monitor desligado", erro: "Monitor parou", fora: "Ligado em outra janela"}[s];
+  $("estado-texto").replaceChildren(texto, el("span", {class: "nomebot"}, LIGADO() && E.conectado ? bot : ""));
+  const b = $("chave-geral");
+  b.hidden = passo !== null || s === "fora" || E.faltam.length > 0 || (LIGADO() && aba !== "monitor");  // desligar é raro: fica só em Conexão
+  b.textContent = LIGADO() ? "Desligar monitor" : s === "ligando" ? "Cancelar" : "Ligar monitor";
+  b.classList.toggle("cheio", !LIGADO() && s !== "ligando");
+  b.disabled = ocupado;
+  b.onclick = LIGADO() ? () => perguntar({titulo: "Desligar o monitor?", texto: "As mensagens novas deixam de ser lidas até você ligar de novo. O bot continua vendendo.", sim: "Desligar monitor",
+      fazer: async () => { await mandar("/api/desligar"); await tudo(); recado("Monitor desligado."); }})
+    : () => mudar(s === "ligando" ? "/api/desligar" : "/api/ligar", {}, null);
+  $("erro-monitor").hidden = s !== "erro" || passo !== null; $("erro-monitor").textContent = "O monitor parou. " + E.erro;
+}
+
+// Cada parte só é refeita quando os dados dela mudam: não perde rolagem, foco nem texto digitado.
+let assinaturas = {};
+function seMudou(nome, dados, fazer) {
+  const a = JSON.stringify(dados);
+  if (assinaturas[nome] !== a) { assinaturas[nome] = a; fazer(); }
+}
+// Refaz uma parte da tela sem perder o que estava sendo digitado nas listas.
+function guardando(onde, fazer) {
+  const antes = new Map([...$(onde).querySelectorAll("[data-guarda]")].map(i => [i.dataset.guarda, i.value])), foco = document.activeElement?.dataset?.guarda;
+  fazer();
+  for (const i of $(onde).querySelectorAll("[data-guarda]")) { if (antes.has(i.dataset.guarda)) i.value = antes.get(i.dataset.guarda); if (foco === i.dataset.guarda) i.focus(); }
+}
+function desenhar() {
+  if (!D || !E) return;
+  const inicio = passo !== null, v = inicio ? "inicio" : aba;
+  $("abas").hidden = inicio; $("estado").hidden = inicio;
+  for (const n of Object.keys(ABAS)) {
+    const atual = n === (aba in ABAS ? aba : "config");
+    $("t-" + n).setAttribute("aria-selected", atual); $("t-" + n).tabIndex = atual ? 0 : -1;
+  }
+  $("painel").setAttribute("aria-labelledby", inicio ? "titulo" : "t-" + (aba in ABAS ? aba : "config"));
+  const abertos = alertas().length;
+  $("t-casos").replaceChildren("Alertas", ...(abertos ? [el("span", {class: "conta"}, String(abertos))] : []));
+  $("sub").hidden = inicio || !(aba in SUB);
+  for (const n of Object.keys(SUB)) $("s-" + n).setAttribute("aria-pressed", n === aba);
+  for (const n of [...VISTAS, "inicio"]) $("v-" + n).hidden = n !== v;
+  $("faixa-pix").hidden = v !== "recebedores" || !D.recebedores.length;
+  $("avisos").hidden = !D.avisos.length || v !== "casos";
+  desenharTopo();
+  const [t, s] = TITULOS[v](); $("titulo").textContent = t; $("subtitulo").textContent = s;
+  $("topo-acoes").replaceChildren(...(v === "monitor" ? [botao(ocupado || E.verificando ? "Verificando" : "Verificar conexão", () => demorado(async () => { await mandar("/api/verificar"); recado("Conexão verificada."); }), true,
+    {disabled: ocupado || E.verificando || E.faltam.length > 0 || ["ligando", "fora"].includes(E.situacao)})] : []));
+  if (v === "resumo") seMudou("resumo", [D, E.situacao, E.erro, E.conectado, E.sem_copiar > 60, E.primeira_mensagem, E.leitura.faltam > 0, E.leitura.andando, E.leitura.erro, E.plataforma, E.checkouts, E.provas, E.ia.tipo, E.ia.ligada, E.ia.erro, E.faltam], desenharResumo);
+  if (v === "pagamentos") seMudou("pagamentos", [D.pagamentos, D.total_pagos, D.total_sem, D.mensagens > 0, E.frases, E.primeira_mensagem, E.leitura.faltam > 0, E.leitura.andando, E.situacao, E.plataforma.lida > 0], desenharPagamentos);
+  if (v === "casos") seMudou("casos", D, () => { desenharAvisos(); desenharLista(); verDetalhe(); });
+  if (v === "recebedores") seMudou("recebedores", D, () => { desenharPix(); desenharRecebedores(); });
+  if (v === "vendas") {
+    seMudou("plataforma-conta", [E.plataforma, ocupado], () => guardando("plataforma-conta", desenharConta));
+    seMudou("plataforma-vendas", [M, periodo, situacao, E.plataforma.ligada, E.plataforma.lida > 0], desenharPlataforma);
+    seMudou("vendas", D.vendas, desenharVendas);
+  }
+  if (v === "monitor") seMudou("monitor", [E, D.casos.slice(0, 20), ocupado], desenharMonitor);
+  if (v === "config") seMudou("config", [E.frases, E.chaves, E.grupos, E.recebedores, E.bot, E.ia.tipo, E.ia.ligada, E.ia.erro, E.ia.modelo], () => guardando("v-config", desenharConfig));
+  if (v === "inicio") seMudou("inicio", [passo, E.chaves, E.grupos, E.recebedores, E.ia.tipo, verificado, ocupado, E.situacao, E.erro], () => guardando("v-inicio", desenharInicio));
+  for (const p of document.querySelectorAll("[data-ia]")) if (p.textContent !== textoIA()) p.textContent = textoIA();  // muda a cada leitura: só o texto
+}
+const reais = v => Number(v).toLocaleString("pt-BR", {style: "currency", currency: "BRL"});
+const TITULOS = {
+  resumo() {
+    const n = alertas().length;
+    return [n ? plural(n, "alerta para conferir", "alertas para conferir") : D.mensagens ? "Nenhum desvio encontrado" : "Ainda não há conversas lidas",
+      D.mensagens ? `${plural(D.conversas, "conversa olhada", "conversas olhadas")}, com ${plural(D.mensagens, "mensagem guardada", "mensagens guardadas")}.${n ? " Um alerta é um indício, não uma prova." : ""}` : "Os resultados aparecem aqui quando o monitor começar a ler."];
+  },
+  pagamentos: () => ["Clientes",
+    !D.mensagens ? "O monitor ainda não leu nenhuma conversa do bot."
+      : `Quem recebeu uma cobrança do bot. Escolha um cliente para ver a conversa inteira.${D.valor_pago ? ` Os Pix confirmados somam ${reais(D.valor_pago)}.` : ""}`],
+  casos() {
+    const pend = alertas(), altas = pend.filter(c => c.peso === 1).length;
+    return [pend.length ? plural(pend.length, "alerta para conferir", "alertas para conferir") : "Nada para conferir agora",
+      !D.mensagens ? "O monitor ainda não leu nenhuma mensagem. Ligue o monitor e mande /start no seu bot."
+        : (altas ? plural(altas, "é de prioridade alta. ", "são de prioridade alta. ") : "") + "Cada alerta é um indício, não uma prova de desvio."];
+  },
+  recebedores() {
+    const t = D.recebedores.reduce((s, r) => s + r.n, 0), f = D.recebedores.filter(r => !r.ok).reduce((s, r) => s + r.n, 0);
+    return ["Quem recebe os Pix", !t ? "Aqui aparece quem recebe cada Pix que o bot gera." : f ? `${f} de ${plural(t, "cobrança foi", "cobranças foram")} para um nome que não é o esperado.` : "Todas as cobranças foram para o recebedor esperado."];
+  },
+  vendas: () => ["Vendas da plataforma", "Pagamentos gerados e pagos na sua conta. Eles são comparados com as conversas do bot."],
+  monitor() {
+    if (E.situacao === "ligado") return E.sem_copiar > 60 ? ["O Telegram não está respondendo", `As mensagens não são copiadas há ${plural(Math.round(E.sem_copiar / 60), "minuto", "minutos")}. Confira a internet. O monitor continua tentando sozinho.`] : ["Copiando em tempo real", `Lendo as conversas de @${E.bot} desde ${quando(E.desde).toLowerCase()}. Pode fechar esta página, mas deixe o computador e a janela do programa abertos.`];
+    if (E.situacao === "ligando") return ["Ligando o monitor", "Pode levar até um minuto."];
+    if (E.situacao === "fora") return ["Monitor em outra janela", "Ele está ligado fora deste painel, ou acabou de ser fechado. Espere um minuto ou feche a outra janela."];
+    return ["Monitor desligado", "As mensagens novas não estão sendo lidas."];
+  },
+  config: () => ["Ajustes", "Tudo fica salvo só neste computador."],
+  inicio: () => ["Vamos ligar o seu monitor", "São cinco passos. Comece com um bot de teste, se puder."]};
+
+const alertas = () => D.casos.filter(FILTROS.todos[1]);
+// ---------- início
+function irClientes(f) { filtroPg = f; limitePg = 50; escolhidoPg = null; $("busca-pg").value = ""; irPara("pagamentos"); }
+// Só o que depende do usuário. Vazio = nada a fazer.
+function pendencias() {
+  const l = [], por = (t, s, nome, fazer) => l.push([t, s, nome ? botao(nome, fazer) : null]);
+  if (["desligado", "erro"].includes(E.situacao) && !E.faltam.length) por("O monitor está desligado", "As mensagens novas não estão sendo copiadas. Use Ligar monitor, no alto da página.");
+  if (E.faltam.length) por("Faltam chaves do Telegram", "Sem elas o monitor não liga.", "Abrir ajustes", () => irPara("config"));
+  if (LIGADO() && E.sem_copiar > 60) por("O Telegram não está respondendo", "O monitor continua tentando sozinho. Confira a internet.", "Ver conexão", () => irPara("monitor"));
+  if (LIGADO() && !E.primeira_mensagem) por("Mande /start no seu bot", "Assim o monitor sabe por onde começar a ler.");
+  else if (LIGADO() && E.leitura.faltam && !E.leitura.andando) por("Há conversas antigas sem ler", E.leitura.erro || "A leitura não chegou até o começo.", "Ler agora", () => mudar("/api/antigas", {ler: true}, "Lendo as conversas antigas."));
+  if (!E.plataforma.ligada || E.plataforma.erro) por("Entre na plataforma", E.plataforma.erro || "Assim o painel compara as vendas com as conversas.", "Entrar", () => irPara("vendas"));
+  if (E.checkouts.erro) por("Checkouts da Stripe", E.checkouts.erro);
+  if (E.provas.erro) por("Provas", E.provas.erro);
+  if (E.ia.erro) por("Leitura por IA", E.ia.erro);
+  return l;
+}
+function textoIA() {
+  const i = E.ia, resto = i.na_fila ? `Faltam ${plural(i.na_fila, "conversa", "conversas")}.` : i.lidas ? `${plural(i.lidas, "conversa lida", "conversas lidas")}.` : "Nenhuma conversa com texto de cliente ainda.", falhou = i.sem_leitura ? ` ${plural(i.sem_leitura, "conversa ficou", "conversas ficaram")} sem leitura completa.` : "";
+  if (i.tipo === "nenhuma") return "Não instalada. As regras fixas continuam valendo.";
+  if (!i.ligada) return "Desligada. Não usa memória nem placa de vídeo. As regras fixas continuam valendo.";
+  return (i.tipo === "local" ? "Roda neste computador, nada sai daqui. " : "Usa a sua conta da Anthropic. ") + (i.situacao === "carregando" ? "Carregando. " : i.situacao === "lendo" ? "Lendo agora. " : "") + resto + falhou;
+}
+const botaoIA = () => E.ia.tipo === "nenhuma" ? null : botao(E.ia.ligada ? "Desligar IA" : "Ligar IA", () => mudar("/api/ia", {ligar: !E.ia.ligada}, E.ia.ligada ? "IA desligada." : "IA ligada."));
+function desenharResumo() {
+  const n = D.casos.filter(c => !c.conferido).length, c = E.checkouts, p = E.provas, faz = pendencias();
+  const numero = (q, nome, ir) => el("button", {type: "button", onclick: ir}, el("b", {}, q.toLocaleString("pt-BR")), el("span", {class: "apoio"}, nome));
+  const linha = (nome, texto, fim) => el("div", {class: "item"}, el("div", {}, el("b", {class: "forte"}, nome), el("p", {class: "apoio"}, texto)), fim ?? "");
+  const checks = [[c.n.pago, "pago", "pagos"], [c.n.aberto, "aberto", "abertos"], [c.n.na_fila, "a conferir", "a conferir"], [c.n.nao_pago, "não pago", "não pagos"], [c.n.sem_saber, "vencido", "vencidos"]].filter(x => x[0]).map(([q, um, varios]) => plural(q, um, varios)).join(", ");
+  $("v-resumo").replaceChildren(
+    el("section", {class: "cartao numeros", "aria-label": "Resumo"},
+      numero(D.total_pagos, "Pagamentos confirmados", () => irClientes("pagos")), numero(D.total_sem, "Sem confirmação", () => irClientes("sem")),
+      numero(n, "Alertas", () => irPara("casos")), numero(D.total_sumidas, "Com mensagem apagada", () => irClientes("sumidas"))),
+    ...(faz.length ? [el("section", {class: "cartao"}, el("div", {class: "dentro"}, el("h2", {}, "Precisa de você")), ...faz.map(x => linha(...x)))] : []),
+    el("section", {class: "cartao"}, el("div", {class: "dentro"}, el("h2", {}, "O que está sendo vigiado")),
+      linha("Conversas do bot", LIGADO() ? (E.sem_copiar > 60 ? "Sem resposta do Telegram agora." : "Copiadas em tempo real.") + (E.leitura.andando ? " Lendo também as antigas." : "") : E.situacao === "ligando" ? "Ligando." : E.situacao === "fora" ? "Ligado em outra janela." : "Parado."),
+      linha("Leitura por IA", el("span", {"data-ia": "1"}, textoIA()), botaoIA()),
+      linha("Vendas da plataforma", !E.plataforma.ligada ? "Sem conta conectada." : E.plataforma.lida ? "Comparadas com as conversas a cada minuto." : "Lendo as vendas pela primeira vez."),
+      c.total ? linha("Checkouts da Stripe", `${checks}.${c.pausado ? " Conferência pausada." : ""}`, botao(c.pausado ? "Continuar" : "Pausar", () => mudar("/api/checkouts", {ligar: c.pausado}, c.pausado ? "Conferindo os checkouts." : "Conferência pausada."), false, {"aria-label": c.pausado ? "Continuar a conferência dos checkouts" : "Pausar a conferência dos checkouts"})) : null,
+      linha("Provas", `${plural(p.clientes, "conversa paga guardada", "conversas pagas guardadas")} na pasta Provas. ${p.sumidas ? plural(p.sumidas, "mensagem importante foi apagada", "mensagens importantes foram apagadas") + " do Telegram." : "Nenhuma mensagem importante apagada."}`)));
+}
+
+function desenharAvisos() {
+  $("avisos").querySelector("summary").textContent = plural(D.avisos.length, "aviso sobre a leitura", "avisos sobre a leitura");
+  $("avisos").querySelector("ul").replaceChildren(...D.avisos.map(a => el("li", {}, a)));
+}
+const FILTROS = {
+  todos: ["Todos", c => !c.conferido], alta: ["Alta", c => !c.conferido && c.peso === 1],
+  media: ["Média", c => !c.conferido && c.peso !== 1], conferidos: ["Conferidos", c => c.conferido]};
+
+function desenharPix() {
+  const soma = l => l.reduce((s, r) => s + r.n, 0);
+  const ok = D.recebedores.filter(r => r.ok), fora = D.recebedores.filter(r => !r.ok), total = soma(D.recebedores);
+  $("total-pix").textContent = total ? plural(total, "cobrança gerada pelo bot", "cobranças geradas pelo bot") : "";
+  if (!total) return $("pix").replaceChildren(el("p", {class: "apoio"}, "Nenhum código Pix lido ainda."));
+  const faixa = el("div", {class: "faixa", role: "img", "aria-label": `${soma(ok)} cobranças para recebedor esperado e ${soma(fora)} para conferir`});
+  for (const r of [...ok, ...fora]) {
+    const i = el("i", {class: r.ok ? "" : "fora", title: `${r.nome || "Sem nome"}: ${r.n}`}); i.style.flex = `${r.n} 0 0`; faixa.append(i);
+  }
+  const nomes = l => { const u = [...new Set(l.map(r => r.nome || "recebedor sem nome"))]; return u.length === 1 ? u[0] : `${u.length} recebedores`; };
+  const legenda = el("div", {class: "legenda"});
+  if (ok.length) legenda.append(el("div", {}, el("b", {}, `${soma(ok)} para ${nomes(ok)}`), el("div", {class: "apoio"}, D.minha_lista.length ? "Recebedor esperado" : "O mais comum. Confirme se é o seu")));
+  if (fora.length) legenda.append(el("div", {}, el("b", {}, `${soma(fora)} para ${nomes(fora)}`), el("div", {}, "Conferir: não está na sua lista")));
+  $("pix").replaceChildren(faixa, legenda);
+}
+
+// ---------- pagamentos
+const FILTROS_PG = {pagos: ["Confirmados", p => p.pago, "total_pagos"], sem: ["Sem confirmação", p => !p.pago, "total_sem"], stripe: ["Pagos na Stripe", p => p.stripe?.situacao === "pago", "total_stripe"], sumidas: ["Mensagem apagada", p => p.sumidas > 0, "total_sumidas"]};
+const NA_STRIPE = {pago: "Checkout pago", aberto: "Checkout aberto, ainda não pago", na_fila: "Checkout ainda não conferido", nao_pago: "Venceu sem pagamento até a última conferência", sem_saber: "Venceu, não dá mais para saber se foi pago"};
+const pagoNaStripe = p => p.stripe?.situacao === "pago";
+let filtroPg = "pagos", limitePg = 50, escolhidoPg = null;
+const idPg = p => `${p.user_id}-${p.msg_id}-${p.pago}`;
+function faltaLer() {
+  const dica = (t, b) => el("div", {class: "vazio pilha curta"}, el("p", {}, t), b ? el("div", {}, b) : null);
+  if (!["ligado", "ligando", "fora"].includes(E.situacao)) return dica("O monitor está desligado, então as conversas não estão sendo lidas. Clique em Ligar monitor, no alto da página.");
+  if (LIGADO() && !E.primeira_mensagem) return dica("Falta um passo: mande /start no seu bot. Com isso o monitor sabe por onde começar a ler.");
+  if (LIGADO() && E.leitura.faltam) return E.leitura.andando ? dica("As conversas antigas estão sendo lidas agora. Os pagamentos aparecem aqui aos poucos.")
+    : dica("As conversas antigas ainda não foram lidas até o fim.", botao("Ler conversas antigas", () => mudar("/api/antigas", {ler: true}, "Lendo as conversas antigas."), true));
+  return null;
+}
+const valorPg = p => p.valor ? reais(p.valor) : p.plataforma ? dinheiro(p.plataforma.valor, p.plataforma.moeda) : p.stripe?.valor || "Sem valor";
+// Uma linha que responde "e daí?": o que falta ou o que bateu.
+function resumoPg(p) {
+  if (p.sumidas) return plural(p.sumidas, "mensagem importante apagada", "mensagens importantes apagadas");
+  if (p.pago) return !E.plataforma.lida ? "Confirmado pelo bot" : !p.plataforma ? "Confirmado pelo bot, sem venda na plataforma" : p.plataforma.status === "aprovada" ? "Confirmado pelo bot e pago na plataforma" : `Confirmado pelo bot. Na plataforma: ${SITUACOES[p.plataforma.status].toLowerCase()}`;
+  if (pagoNaStripe(p)) return "Pagou na Stripe, mas o bot não confirmou";
+  if (p.plataforma?.status === "aprovada") return "Pago na plataforma, mas o bot não confirmou";
+  if (p.texto === "O cliente disse que pagou") return p.texto;
+  return {aberto: "Checkout aberto, ainda não pagou", na_fila: "Checkout ainda não conferido", nao_pago: "Não pagou até o checkout vencer", sem_saber: "Checkout vencido"}[p.stripe?.situacao] ?? "Recebeu o Pix, sem confirmação";
+}
+$("busca-pg").oninput = () => { limitePg = 50; if (D && E) desenharPagamentos(); };
+function desenharPagamentos() {
+  $("filtros-pg").replaceChildren(...Object.entries(FILTROS_PG).map(([k, [nome, , total]], i) =>
+    el("button", {"aria-pressed": k === filtroPg, onclick: () => { filtroPg = k; limitePg = 50; escolhidoPg = null; desenharPagamentos(); $("filtros-pg").children[i].focus(); }}, `${nome} (${D[total].toLocaleString("pt-BR")})`)));
+  const busca = $("busca-pg").value.trim().toLowerCase().replace(/^@/, "");
+  const v = D.pagamentos.filter(p => FILTROS_PG[filtroPg][1](p) && p.cliente.toLowerCase().includes(busca)), foco = document.activeElement?.dataset?.pg;
+  if (!v.some(p => idPg(p) === escolhidoPg)) escolhidoPg = v[0] ? idPg(v[0]) : null;
+  const aviso = faltaLer(), partes = v.slice(0, limitePg).map(p => el("button", {class: "linha simples", "data-pg": idPg(p), "aria-current": idPg(p) === escolhidoPg, onclick: () => {
+      escolhidoPg = idPg(p);
+      for (const l of $("lista-pg").querySelectorAll(".linha")) l.setAttribute("aria-current", l.dataset.pg === escolhidoPg);
+      delete assinaturas["detalhe-pg"]; mudouPagamento(); if (matchMedia("(max-width:1000px)").matches) $("detalhe-pg").scrollIntoView({block: "start"});
+    }},
+    el("span", {}, el("span", {class: "forte"}, p.cliente), el("span", {class: "apoio corta"}, resumoPg(p))),
+    el("span", {}, valorPg(p)), el("span", {class: "apoio qdo"}, quando(p.ts))));
+  if (v.length) {
+    const pe = el("div", {class: "pe entre"}, el("span", {class: "apoio"}, `Mostrando ${partes.length} de ${(busca ? v.length : D[FILTROS_PG[filtroPg][2]]).toLocaleString("pt-BR")}`));
+    if (v.length > limitePg) pe.append(botao("Mostrar mais", () => { limitePg += 50; desenharPagamentos(); }));
+    partes.push(pe);
+  } else if (busca) partes.push(el("p", {class: "vazio"}, "Nenhum cliente com esse nome neste filtro."));
+  else if (!aviso || D.mensagens) partes.push(el("div", {class: "vazio pilha curta"}, el("p", {}, filtroPg === "sumidas" ? "Nenhuma mensagem importante apagada. Menus que o bot troca não contam." : filtroPg === "stripe" ? "Nenhum checkout pago encontrado até agora." : filtroPg === "sem" ? "Ninguém ficou sem confirmação." : E.frases.length ? "Nenhuma mensagem do bot tem a frase que você informou." : "Nenhuma mensagem do bot parece uma confirmação de pagamento."),
+    filtroPg === "pagos" ? el("div", {}, botao("Informar a frase do meu bot", () => irPara("config"))) : null));
+  $("lista-pg").replaceChildren(...[aviso, ...partes].filter(Boolean));
+  if (foco) partes.find(l => l.dataset?.pg === foco)?.focus({preventScroll: true});
+  mudouPagamento();
+}
+function mudouPagamento() {
+  const p = D.pagamentos.find(p => idPg(p) === escolhidoPg), {mensagens, ...resto} = p ?? {};
+  const refez = JSON.stringify(resto) !== assinaturas["detalhe-pg"];
+  seMudou("detalhe-pg", resto, verPagamento);
+  // chegou mensagem nesta conversa: atualiza só os balões e mantém o ponto da leitura
+  if (!refez && p && mensagens !== mensagensPg) { mensagensPg = mensagens; $("tamanho-pg").textContent = tamanhoPg(p); carregarConversa($("detalhe-pg").querySelector(".chat"), p, true, true); }
+  else mensagensPg = mensagens;
+}
+let mensagensPg;
+const tamanhoPg = p => `Conversa inteira: ${plural(p.mensagens, "mensagem lida", "mensagens lidas")}.${E.leitura.faltam ? " As antigas que faltam aparecem conforme a leitura avança." : ""}`;
+function verPagamento() {
+  const p = D.pagamentos.find(x => idPg(x) === escolhidoPg), alvo = $("detalhe-pg");
+  if (!p) return alvo.replaceChildren(el("h2", {}, "Conversa"), el("p", {class: "apoio"}, "Escolha um cliente na lista para ver as mensagens."));
+  const chat = el("div", {class: "chat", tabindex: "0", "aria-label": "Mensagens"}, el("p", {class: "apoio"}, "Carregando"));
+  const fatos = [["Valor", valorPg(p)], p.recebedor ? ["Pix para", p.recebedor] : null,
+    p.stripe ? ["Stripe", `${NA_STRIPE[p.stripe.situacao]}${p.stripe.visto ? `. Conferido ${quando(p.stripe.visto).toLowerCase()}` : ""}`] : null,
+    E.plataforma.lida ? ["Plataforma", p.plataforma ? `${SITUACOES[p.plataforma.status]}, ${quando(p.plataforma.ts).toLowerCase()}` : "Sem venda deste cliente perto desta data"] : null,
+    p.prova ? ["Prova", `Guardada ${quando(p.prova).toLowerCase()}`] : null].filter(Boolean);
+  alvo.replaceChildren(el("div", {}, el("h2", {}, p.cliente), el("p", {class: "apoio"}, `${p.pago ? "Pagamento confirmado" : pagoNaStripe(p) ? "Pago na Stripe, sem confirmação do bot" : "Sem mensagem de confirmação"}, ${quando(p.ts).toLowerCase()}`)),
+    el("dl", {class: "fatos"}, ...fatos.flatMap(([a, b]) => [el("dt", {}, a), el("dd", {}, b)])),
+    p.sumidas ? el("p", {class: "erro"}, `${plural(p.sumidas, "mensagem importante desta conversa foi apagada", "mensagens importantes desta conversa foram apagadas")} do Telegram. A cópia está abaixo.`) : "",
+    el("p", {class: "apoio", id: "tamanho-pg"}, tamanhoPg(p)), chat);
+  return carregarConversa(chat, p, true);
+}
+
+function visiveis() { return D.casos.filter(FILTROS[filtro][1]); }
+function desenharLista() {
+  $("filtros").replaceChildren(...Object.entries(FILTROS).map(([k, [nome, f]]) =>
+    el("button", {"aria-pressed": k === filtro, onclick: () => { filtro = k; limite = 50; escolhido = null; desenharLista(); verDetalhe(); $("filtros").children[Object.keys(FILTROS).indexOf(k)].focus(); }},
+      `${nome} (${D.casos.filter(f).length})`)));
+  const v = visiveis(), foco = document.activeElement?.dataset?.chave;
+  if (!v.some(c => c.chave === escolhido)) escolhido = v[0]?.chave ?? null;
+  if (!v.length) return $("lista").replaceChildren(el("p", {class: "vazio"}, filtro === "conferidos" ? "Os alertas que você marcar como conferidos aparecem aqui." : "Nenhum alerta neste filtro."));
+  const linhas = v.slice(0, limite).map(c => el("button", {class: "linha", "data-chave": c.chave, "aria-current": c.chave === escolhido, onclick: () => escolher(c.chave)},
+    el("span", {}, el("span", {class: "etq" + (c.peso === 1 ? " alta" : "")}, c.peso === 1 ? "Alta" : "Média")),
+    el("span", {}, el("span", {class: "forte"}, c.tipo), el("span", {class: "apoio corta"}, c.prova)),
+    el("span", {class: "cli"}, c.cliente), el("span", {class: "apoio qdo"}, quando(c.ts))));
+  const pe = el("div", {class: "pe entre"}, el("span", {class: "apoio"}, `Mostrando ${linhas.length} de ${v.length}`));
+  if (v.length > limite) pe.append(el("button", {class: "bt", onclick: () => { limite += 50; desenharLista(); }}, "Mostrar mais"));
+  $("lista").replaceChildren(...linhas, pe);
+  if (foco) linhas.find(l => l.dataset.chave === foco)?.focus({preventScroll: true});
+}
+function escolher(k) {
+  escolhido = k;
+  for (const l of $("lista").querySelectorAll(".linha")) l.setAttribute("aria-current", l.dataset.chave === k);
+  delete assinaturas.detalhe; verDetalhe();
+  if (matchMedia("(max-width:1000px)").matches) $("detalhe").scrollIntoView({block: "start"});
+}
+
+function perguntarAceite(nome) {
+  perguntar({titulo: `Aceitar ${nome}?`, texto: "Todos os Pix para este nome deixam de ser apontados. Aceite só se a conta for sua ou do seu gateway. Dá para desfazer em Ajustes, na parte Quem recebe.", sim: "É meu recebedor",
+    fazer: async () => { await mandar("/api/recebedor", {nome, esperado: true}); await tudo(); recado(`${nome} entrou na sua lista.`); }});
+}
+// Só refaz a conversa quando o caso muda, para não perder a rolagem de quem está lendo.
+function verDetalhe() { seMudou("detalhe", [D.casos.find(x => x.chave === escolhido), D.minha_lista], desenharDetalhe); }
+async function desenharDetalhe() {
+  const c = D.casos.find(x => x.chave === escolhido), alvo = $("detalhe");
+  if (!c) return alvo.replaceChildren(el("h2", {}, "Conversa"), el("p", {class: "apoio"}, "Escolha um alerta na lista para ver as mensagens."));
+  const chat = el("div", {class: "chat", tabindex: "0", "aria-label": "Mensagens"}, el("p", {class: "apoio"}, "Carregando"));
+  const acoes = el("div", {class: "acoes"}, el("button", {class: "bt cheio", onclick: () => mudar("/api/conferir", {chave: c.chave, conferido: !c.conferido}, c.conferido ? "O alerta voltou para a lista." : "Alerta marcado como conferido.")},
+    c.conferido ? "Voltar para a lista" : "Marcar como conferido"));
+  if (c.recebedor) acoes.append(el("button", {class: "bt", onclick: () => perguntarAceite(c.recebedor)}, "É meu recebedor"));
+  const esperados = [...new Set(D.recebedores.filter(r => r.ok).map(r => r.nome))];
+  const nomesOk = D.minha_lista.length ? D.minha_lista : esperados;
+  alvo.replaceChildren(el("div", {}, el("h2", {}, c.tipo), el("p", {class: "apoio"}, `${c.cliente}, ${quando(c.ts).toLowerCase()}`)),
+    c.recebedor !== null
+      ? el("div", {class: "compara"}, el("div", {}, el("div", {class: "apoio"}, "Esperado"), el("span", {class: "forte"}, nomesOk.join(", ") || "Não informado")),
+          el("div", {class: "fora"}, el("div", {class: "apoio"}, "Neste Pix"), el("span", {class: "forte"}, c.recebedor || "Sem nome")))
+      : el("p", {}, c.prova), chat, acoes);
+  return carregarConversa(chat, c);
+}
+async function carregarConversa(chat, c, inteira, manter) {
+  let ms;
+  try { ms = await pedir(`/api/conversa?uid=${c.user_id}&msg=${c.msg_id ?? ""}&ts=${c.ts}${inteira ? "&tudo=1" : ""}`); }
+  catch (e) { if (manter) return; chat.replaceChildren(el("p", {class: "apoio"}, e.message)); return; }
+  if (!ms.length) return chat.replaceChildren(el("p", {class: "apoio"}, "Nenhuma mensagem guardada desta conversa."));
+  const ancora = manter && [...chat.querySelectorAll(".balao")].find(x => x.offsetTop - chat.offsetTop + x.offsetHeight > chat.scrollTop);
+  const antes = ancora && [ancora.dataset.id, ancora.offsetTop - chat.scrollTop];
+  chat.replaceChildren(...ms.map(m => {
+    // o código Pix é longo; o começo basta para reconhecer
+    const partes = [m.texto.replace(/000201.{30,}/g, t => t.slice(0, 28) + "… (código Pix)"), ...m.links, m.midia ? "(enviou foto ou arquivo)" : ""].filter(Boolean);
+    return el("div", {class: "balao" + (m.do_bot ? " bot" : "") + (m.do_caso ? " caso" : ""), "data-id": m.id},
+      el("small", {}, `${m.do_bot ? "Bot" : "Cliente"}, ${quando(m.ts).toLowerCase()}${m.editada ? ", editada" : ""}${m.rotina ? ". Tirada da tela pelo próprio bot" : m.sumiu ? `. Apagada do Telegram, notei ${quando(m.sumiu).toLowerCase()}` : ""}`), partes.join("\n") || "(sem texto)");
+  }));
+  const mesmo = antes && chat.querySelector(`[data-id="${antes[0]}"]`);
+  if (mesmo) { chat.scrollTop = mesmo.offsetTop - antes[1]; return; }
+  const marcado = chat.querySelector(".caso");
+  chat.scrollTop = marcado ? marcado.offsetTop - chat.offsetTop - 60 : chat.scrollHeight;
+}
+
+function tabela(cabecas, linhas) {
+  return el("div", {class: "tab"}, el("table", {}, el("thead", {}, el("tr", {}, ...cabecas.map(c => el("th", {scope: "col"}, c)))),
+    el("tbody", {}, ...linhas.map(l => el("tr", {}, ...l.map(c => el("td", {}, c)))))));
+}
+function desenharRecebedores() {
+  const naLista = n => D.minha_lista.some(x => x.toLowerCase() === n.toLowerCase());
+  const linhas = D.recebedores.map(r => [el("span", {class: "forte"}, r.nome || "Sem nome"), r.destino, r.n, r.clientes, quando(r.de), quando(r.ate),
+    el("span", {class: "etq" + (r.ok ? "" : " alta")}, r.ok ? "Esperado" : "Conferir"),
+    naLista(r.nome) ? el("button", {class: "bt", onclick: () => perguntar({titulo: `Tirar ${r.nome} da lista?`, texto: "Os Pix para este nome voltam a ser apontados. Se a lista ficar vazia, o recebedor mais comum passa a valer como esperado.", sim: "Tirar da lista", fazer: async () => { await mandar("/api/recebedor", {nome: r.nome, esperado: false}); await tudo(); recado(`${r.nome} saiu da sua lista.`); }})}, "Tirar da lista")
+      : r.nome ? el("button", {class: "bt", onclick: () => perguntarAceite(r.nome)}, "É meu recebedor") : ""]);
+  $("v-recebedores").replaceChildren(el("div", {class: "dentro"}, el("h2", {}, "Recebedores encontrados"),
+    el("p", {class: "apoio"}, D.minha_lista.length ? `Sua lista: ${D.minha_lista.join(", ")}` : "Sua lista está vazia, então o recebedor mais comum vale como esperado.")),
+    linhas.length ? tabela(["Recebedor", "Destino", "Cobranças", "Clientes", "Primeira", "Última", "Situação", "Ação"], linhas) : el("p", {class: "vazio"}, "Nenhum código Pix lido ainda."));
+}
+
+// ---------- plataforma
+let M = null, periodo = 30, situacao = "";
+const SITUACOES = {aprovada: "Paga", aguardando: "Aguardando", reembolsada: "Reembolsada", med: "MED", outra: "Outra"};
+const PERIODOS = {7: "7 dias", 30: "30 dias", 90: "90 dias", 365: "1 ano"};
+const dinheiro = (v, m) => Number(v).toLocaleString("pt-BR", {style: "currency", currency: m});
+const somas = t => t ? Object.entries(t.valor).map(([m, v]) => dinheiro(v, m)).join(" + ") : dinheiro(0, "BRL");
+async function verPlataforma() {
+  const pedido = `${periodo}&situacao=${situacao}`;
+  let r; try { r = await pedir("/api/plataforma?dias=" + pedido); } catch { return; }
+  if (pedido !== `${periodo}&situacao=${situacao}`) return;  // o filtro mudou enquanto a resposta vinha
+  M = r; desenhar();
+}
+function desenharConta() {
+  const sair = texto => botao(texto, () => perguntar({titulo: "Sair da conta da plataforma?", texto: "O acesso e as vendas lidas da conta são apagados deste computador. Na plataforma nada muda, e você pode entrar de novo quando quiser.", sim: "Sair da conta",
+      fazer: async () => { await mandar("/api/plataforma/sair"); M = null; await tudo(); recado("Conta da plataforma desconectada."); }}));
+  const m = E.plataforma, erro = m.erro ? el("p", {class: "erro", role: "alert"}, m.erro) : null;
+  if (m.ligada) return $("plataforma-conta").replaceChildren(el("div", {class: "dentro pilha curta"}, el("div", {class: "entre"},
+    cabeca("Conta conectada", m.lida ? `Última leitura ${quando(m.lida).toLowerCase()}. O painel lê de novo a cada minuto.` : "Lendo as vendas do último ano. Pode levar alguns minutos."),
+    sair("Sair da conta")), erro));
+  const falha = el("p", {class: "erro", role: "alert", hidden: true}), ok = el("button", {class: "bt cheio"}, "Entrar na plataforma");
+  const f = el("form", {class: "dentro pilha curta", onsubmit: async e => {
+    e.preventDefault(); falha.hidden = true; ok.disabled = true; ok.textContent = "Entrando";
+    try { await mandar("/api/plataforma/entrar", {email: f.elements.email.value, senha: f.elements.senha.value}); f.reset(); await tudo(); recado("Conta conectada. Lendo as vendas."); }
+    catch (x) { falha.textContent = x.message; falha.hidden = false; }
+    ok.disabled = false; ok.textContent = "Entrar na plataforma";
+  }}, cabeca("Entrar na plataforma", "Use o e-mail e a senha da sua conta. A senha vai direto para a plataforma e não é guardada. O acesso vale cerca de 7 dias."), erro,
+    campo("email", "E-mail da plataforma", null, {type: "email", "data-guarda": "email"}), campo("senha", "Senha da plataforma", null, {type: "password", "data-guarda": "senha"}), falha, el("div", {class: "acoes"}, ok, m.lida ? sair("Apagar as vendas lidas") : null));
+  $("plataforma-conta").replaceChildren(f);
+}
+function desenharPlataforma() {
+  const alvo = $("plataforma-vendas"); alvo.hidden = !M || (!E.plataforma.lida && !M.geradas);
+  if (alvo.hidden) return;
+  const t = M.totais, escolha = (l, atual, mudar) => Object.entries(l).map(([k, n]) => el("button", {"aria-pressed": String(atual) === k, onclick: () => { mudar(k); verPlataforma(); desenhar(); }}, n));
+  const contar = (...s) => s.reduce((n, x) => n + (t[x]?.n || 0), 0);
+  const pct = M.geradas ? (100 * M.pagas / M.geradas).toLocaleString("pt-BR", {maximumFractionDigits: 1}) : 0;
+  const linhas = M.vendas.map(v => [quando(v.ts), v.username ? "@" + v.username : v.comprador || "Não informado", v.plano || "", v.bot, dinheiro(v.valor, v.moeda),
+    el("span", {class: "etq" + (v.status === "aprovada" ? "" : " alta")}, SITUACOES[v.status])]);
+  alvo.replaceChildren(
+    el("div", {class: "dentro pilha curta"}, el("div", {class: "entre"}, el("h2", {}, `${plural(M.geradas, "pagamento gerado", "pagamentos gerados")}, ${plural(M.pagas, "pago", "pagos")} (${pct}%)`)),
+      el("p", {}, `Pagas: ${somas(t.aprovada)}. Aguardando: ${somas(t.aguardando)}.${contar("reembolsada", "med") ? ` Devolvidas: ${contar("reembolsada", "med")}.` : ""}`)),
+    el("div", {class: "filtros"}, ...escolha(PERIODOS, periodo, k => periodo = Number(k))),
+    el("div", {class: "filtros"}, ...escolha({"": `Todas (${M.geradas})`, pagas: `Pagas (${M.pagas})`, aguardando: `Aguardando (${contar("aguardando")})`, devolvidas: `Devolvidas (${contar("reembolsada", "med")})`}, situacao, k => situacao = k)),
+    linhas.length ? tabela(["Data", "Cliente", "Plano", "Bot", "Valor", "Situação"], linhas) : el("p", {class: "vazio"}, "Nenhuma venda neste filtro."),
+    linhas.length === 200 ? el("div", {class: "pe apoio"}, "Mostrando as 200 mais recentes.") : "");
+}
+
+// ---------- vendas
+function desenharVendas() {
+  const linhas = D.vendas.map(v => [quando(v.ts), v.cliente || "Não informado", v.valor || "Não informado", v.txid || "", v.arquivo]);
+  const tab = linhas.length ? [tabela(["Data", "Cliente", "Valor", "txid", "Arquivo"], linhas)] : [el("p", {class: "vazio sem-linha"}, "Nenhuma venda importada ainda.")];
+  if (D.total_vendas > linhas.length) tab.push(el("div", {class: "pe apoio"}, `Mostrando as ${linhas.length} mais recentes de ${D.total_vendas.toLocaleString("pt-BR")}.`));
+  $("tabela-vendas").replaceChildren(...tab);
+}
+async function importar(f) {
+  if (!f) return;
+  if (f.size > 50 * 1024 * 1024) return recado("Arquivo grande demais (máximo 50 MB).");
+  $("importar").disabled = true;
+  try { const r = await enviar("/api/vendas?nome=" + encodeURIComponent(f.name), f); await tudo(); recado(r.mensagem); }
+  catch (x) { recado(x.message); }
+  $("importar").disabled = false;
+}
+$("importar").onclick = () => $("arquivo").click();
+$("arquivo").onchange = e => { const f = e.target.files[0]; e.target.value = ""; importar(f); };
+// soltar fora da área não pode trocar a página pelo arquivo
+addEventListener("dragover", e => { e.preventDefault(); $("solta").classList.toggle("em-cima", $("solta").contains(e.target)); });
+addEventListener("dragleave", () => $("solta").classList.remove("em-cima"));
+addEventListener("drop", e => { e.preventDefault(); $("solta").classList.remove("em-cima"); if ($("solta").contains(e.target)) importar(e.dataTransfer.files[0]); });
+
+// ---------- monitor
+const itens = l => l.map(i => el("div", {class: "item"}, el("div", {}, el("b", {class: "forte"}, i.nome), el("p", {class: "apoio"}, i.texto)), el("span", {class: "etq" + (i.certo ? "" : " alta")}, i.certo ? "Certo" : "Conferir")));
+function desenharMonitor() {
+  const c = E.conexao, l = E.leitura, lidas = l.total - l.faltam;
+  const conexao = el("section", {class: "cartao"}, el("div", {class: "dentro"}, cabeca("Conexão", c ? `Verificado ${quando(c.quando).toLowerCase()}` : "Ainda não verificada. Use o botão Verificar conexão.")), ...(c ? itens(c.itens) : []));
+  let antigas;
+  if (!LIGADO()) antigas = [el("p", {}, "Ligue o monitor para ler as mensagens antigas.")];
+  else if (!E.primeira_mensagem) antigas = [el("p", {}, "Mande /start no seu bot para o monitor saber por onde começar.")];
+  else if (!l.faltam) antigas = [el("p", {}, "Todas as mensagens antigas já foram lidas.")];
+  else {
+    const barra = el("div", {class: "progresso", role: "progressbar", "aria-label": "Mensagens antigas lidas", "aria-valuemin": 0, "aria-valuemax": l.total, "aria-valuenow": lidas}, el("i"));
+    barra.firstChild.style.width = `${100 * lidas / l.total}%`;
+    antigas = [barra, el("p", {}, `${lidas.toLocaleString("pt-BR")} de ${plural(l.total, "mensagem vista", "mensagens vistas")}`),
+      botao(l.andando ? "Pausar leitura" : lidas ? "Continuar leitura" : "Ler mensagens antigas", () => mudar("/api/antigas", {ler: !l.andando}, null))];
+  }
+  if (l.erro && !l.andando) antigas.push(el("p", {class: "apoio"}, l.erro));
+  const ativ = [...E.atividades, ...D.casos.slice().sort((a, b) => b.ts - a.ts).slice(0, 7).map(x => [x.ts, "Alerta: " + x.tipo])].sort((a, b) => b[0] - a[0]).slice(0, 7);
+  $("v-monitor").replaceChildren(conexao, el("div", {class: "pilha"},
+    el("section", {class: "cartao dentro pilha curta"}, cabeca("Mensagens antigas", "Lê o que o Telegram ainda entrega, sem parar o monitor."), ...antigas),
+    el("section", {class: "cartao dentro pilha curta"}, cabeca("Últimas atividades"), ...(ativ.length ? ativ.map(([t, x]) => el("div", {class: "ativ"}, el("span", {class: "apoio"}, quando(t)), el("span", {}, x))) : [el("p", {class: "apoio"}, "Nada ainda.")]))));
+}
+
+// ---------- configurações
+function trocarChave(k) {
+  const tem = E.chaves[k];
+  perguntar({titulo: `${tem ? "Trocar" : "Adicionar"} ${CAMPOS[k][0].replace(" (opcional)", "")}`,
+    texto: k === "BOT_TOKEN" && tem ? "Se for outro bot, as conversas do bot atual vão para uma cópia separada na pasta do programa e o painel começa do zero." : LIGADO() ? "O monitor vai ligar de novo com a chave nova." : "A chave fica só neste computador.",
+    sim: "Salvar", campos: [campoChave(k)],
+    fazer: async f => { if (!f.elements[k].value.trim()) throw new Error("Cole a chave antes de salvar."); await mandar("/api/chaves", {[k]: f.elements[k].value}); await tudo(); recado("Chave salva."); }});
+}
+function listaEditavel({titulo, texto, nomes, rotulo, por, tirar}) {
+  const f = el("form", {class: "adicionar", onsubmit: e => { e.preventDefault(); if (f.elements.nome.value.trim()) f.guardar(); else f.elements.nome.focus(); }},
+    campo("nome", rotulo, null, {"data-guarda": rotulo}), el("button", {class: "bt"}, "Adicionar"));
+  // devolve false se havia algo escrito e não deu para salvar
+  f.guardar = async () => {
+    const i = f.elements.nome, v = i.value.trim();
+    if (!v) return true;
+    try { await por(v); i.value = ""; await tudo(); recado(`${v} entrou na lista.`); return true; } catch (x) { recado(x.message); return false; }
+  };
+  return el("section", {class: "cartao dentro pilha curta"}, cabeca(titulo, texto),
+    ...(nomes.length ? nomes.map(n => el("div", {class: "ficha"}, el("b", {class: "forte"}, n), el("button", {type: "button", "aria-label": `Tirar ${n}`, onclick: () => tirar(n)}, "Tirar"))) : [el("p", {class: "apoio"}, "Nenhum ainda.")]), f);
+}
+const listaGrupos = () => listaEditavel({titulo: "Seus grupos e canais", texto: "Use o nome exato. Link de outro grupo vira alerta.", nomes: E.grupos, rotulo: "Nome do grupo",
+  por: v => mandar("/api/grupo", {nome: v, meu: true}), tirar: n => mudar("/api/grupo", {nome: n, meu: false}, `${n} saiu da lista.`)});
+const listaRecebedores = () => listaEditavel({titulo: "Quem deve receber seus Pix", texto: "Pix para outro nome vira alerta. Sem ninguém na lista, vale o recebedor mais comum.", nomes: E.recebedores, rotulo: "Nome do recebedor",
+  por: v => mandar("/api/recebedor", {nome: v, esperado: true, so_este: true}), tirar: n => mudar("/api/recebedor", {nome: n, esperado: false}, `${n} saiu da lista.`)});
+const listaFrases = () => listaEditavel({titulo: "Mensagem de pagamento confirmado", texto: "Sem frase, o painel procura textos como “pagamento aprovado” e “obrigado pelo seu pagamento”, em português, inglês e espanhol. Se o seu bot usa outro texto, cole um pedaço que não muda. Com frase na lista, só ela vale.", nomes: E.frases, rotulo: "Frase que o bot manda",
+  por: v => mandar("/api/frase", {texto: v, usar: true}), tirar: n => mudar("/api/frase", {texto: n, usar: false}, "Frase retirada.")});
+function desenharConfig() {
+  const chaves = el("section", {class: "cartao"}, el("div", {class: "dentro"}, cabeca("Chaves", "São senhas. Depois de salvas, o painel mostra só o final e nunca a chave inteira.")),
+    ...Object.keys(CAMPOS).filter(k => k !== "ANTHROPIC_API_KEY" || E.ia.tipo !== "local" || E.chaves[k]).map(k => { const v = E.chaves[k]; return el("div", {class: "item"},
+      el("div", {}, el("b", {class: "forte"}, CAMPOS[k][0]), el("p", {class: "apoio"}, v ? `${k === "BOT_TOKEN" && E.bot ? `@${E.bot}, termina` : "Termina"} em ${v}` : k === "ANTHROPIC_API_KEY" ? "Sem ela, só a leitura dos relatos fica de fora" : "Falta preencher")),
+      el("div", {class: "acoes"}, k === "ANTHROPIC_API_KEY" && v ? botao("Tirar", () => perguntar({titulo: "Tirar a chave da IA?", texto: "Os relatos dos clientes deixam de ser lidos. O resto continua igual.", sim: "Tirar chave", fazer: async () => { await mandar("/api/chaves", {[k]: ""}); await tudo(); recado("Chave da IA retirada."); }})) : null,
+        botao(v ? "Trocar" : "Adicionar", () => trocarChave(k), false, {"aria-label": `${v ? "Trocar" : "Adicionar"} ${CAMPOS[k][0]}`}))); }));
+  $("v-config").replaceChildren(
+    el("div", {class: "pilha"},
+      el("section", {class: "cartao dentro pilha curta"}, el("div", {class: "entre"}, cabeca("Leitura por IA", el("span", {"data-ia": "1"}, textoIA())), botaoIA()), E.ia.modelo ? el("p", {class: "apoio"}, `Modelo: ${E.ia.modelo}`) : null, E.ia.erro ? el("p", {class: "erro"}, E.ia.erro) : null), chaves,
+      el("section", {class: "cartao dentro pilha curta"}, cabeca("Relatório em arquivo", "Gera uma página com todos os alertas, para guardar ou imprimir. Ela também fica salva como relatorio.html na pasta do programa."),
+        el("div", {}, el("a", {class: "bt", href: "/relatorio", target: "_blank", rel: "noopener"}, "Gerar relatório")))),
+    el("div", {class: "pilha"}, listaFrases(), listaGrupos(), listaRecebedores()));
+}
+
+// ---------- primeiro acesso
+const PASSOS = [["Chaves do Telegram", "api_id e api_hash"], ["Bot de vendas", "Token do BotFather"], ["Leitura por IA", "Opcional"], ["Grupos e recebedores", "O que é seu"], ["Verificar e ligar", "Confere o webhook"]];
+function irPasso(n) { passo = n; verificado = null; desenhar(); $("v-inicio").querySelector("input")?.focus(); }
+function terminar(para) { mandar("/api/acesso").catch(() => {}); passo = null; aba = para; assinaturas = {}; desenhar(); }
+function desenharInicio() {
+  const livre = i => i <= (E.chaves.TG_API_ID && E.chaves.TG_API_HASH ? (E.chaves.BOT_TOKEN ? 4 : 1) : 0);
+  const lado = el("ol", {class: "cartao passos"}, ...PASSOS.map(([a, b], i) => el("li", {}, el("button", {type: "button", disabled: !livre(i) || ocupado, "aria-current": i === passo ? "step" : null, onclick: () => irPasso(i)},
+    el("span", {class: "etq" + (i === passo ? " alta" : "")}, String(i + 1)), el("span", {}, el("b", {class: "forte"}, a), el("span", {class: "apoio"}, b))))));
+  const formulario = (chaves, titulo, texto, pular) => {
+    const erro = el("p", {class: "erro", role: "alert", hidden: true}), ok = el("button", {class: "bt cheio"}, "Continuar");
+    const f = el("form", {class: "cartao dentro pilha curta", onsubmit: async e => {
+      e.preventDefault(); erro.hidden = true;
+      const novas = {};
+      for (const k of chaves) { const v = f.elements[k].value.trim(); if (v) novas[k] = v; else if (!E.chaves[k]) { erro.textContent = `Falta preencher: ${CAMPOS[k][0]}.`; erro.hidden = false; return f.elements[k].focus(); } }
+      ok.disabled = true;
+      try { if (Object.keys(novas).length) await mandar("/api/chaves", novas); await verEstado(); irPasso(passo + 1); }
+      catch (x) { erro.textContent = x.message; erro.hidden = false; }
+      ok.disabled = false;
+    }}, cabeca(titulo, texto), ...chaves.map(k => campoChave(k, E.chaves[k] ? `Já salva, termina em ${E.chaves[k]}. Deixe vazio para manter.` : undefined)), erro,
+      el("p", {class: "apoio"}, "O que você digitar fica só neste computador. Nunca mande essas chaves para ninguém."),
+      el("div", {class: "acoes"}, ok, pular ? botao("Pular", () => irPasso(passo + 1)) : null));
+    return f;
+  };
+  let conteudo;
+  if (passo === 0) conteudo = formulario(["TG_API_ID", "TG_API_HASH"], "Chaves do Telegram", "Entre em my.telegram.org com o seu número e crie as duas em “API development tools”.");
+  else if (passo === 1) conteudo = formulario(["BOT_TOKEN"], "Bot de vendas", "O bot precisa ser administrador dos seus grupos.");
+  else if (passo === 2 && E.ia.tipo === "local") conteudo = el("section", {class: "cartao dentro pilha curta"}, cabeca("Leitura por IA", "A IA deste computador já está instalada. Não precisa de chave, e nada sai daqui."), el("div", {}, botao("Continuar", () => irPasso(3), true)));
+  else if (passo === 2) conteudo = formulario(["ANTHROPIC_API_KEY"], "Leitura por IA", "A IA acha relatos como “paguei e não entrei”. Ela recebe só trechos, sem nome nem usuário, e tem custo na sua conta da Anthropic.", true);
+  else if (passo === 3) conteudo = el("div", {class: "pilha"}, listaGrupos(), listaRecebedores(), el("div", {class: "acoes"}, botao("Continuar", async () => {
+    for (let n = 0; n < 2; n++) {  // o que ficou escrito sem clicar em Adicionar também vale
+      const f = $("v-inicio").querySelectorAll("form.adicionar")[n];
+      if (f && !await f.guardar()) return;
+    }
+    irPasso(4);
+  }, true)));
+  else {
+    const ok = verificado && verificado.itens.slice(0, 2).every(i => i.certo) && verificado.itens.length > 2;
+    conteudo = el("section", {class: "cartao"}, el("div", {class: "dentro"}, cabeca("Verificar e ligar", "Conecta ao Telegram e confere se o webhook da plataforma continua igual. O bot não envia nada.")),
+      ...(verificado ? itens(verificado.itens) : []),
+      el("div", {class: "pe acoes"},
+        ok ? botao("Ligar monitor", () => demorado(async () => { await mandar("/api/ligar"); terminar("monitor"); recado("Agora mande /start no seu bot e veja se ele responde."); }), true, {disabled: ocupado}) : null,
+        botao(ocupado ? "Verificando" : verificado ? "Verificar de novo" : "Verificar", () => demorado(async () => { verificado = null; verificado = await mandar("/api/verificar"); }), !ok, {disabled: ocupado}),
+        botao("Ir para o painel", () => terminar("resumo"), false, {disabled: ocupado})));
+  }
+  $("v-inicio").replaceChildren(lado, conteudo);
+}
+
+tudo().then(desenhar);
+setInterval(() => { if (!document.hidden) verDados(); }, 15000);
+setInterval(() => { if (!document.hidden) verEstado(); }, 3000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tudo(); });
+</script>
+</body>
+</html>

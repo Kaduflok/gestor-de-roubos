@@ -1,0 +1,16 @@
+# Tudo fica de fora, menos o que está liberado aqui embaixo.
+# Assim, chave, conversa ou prova nova nunca sobe por engano.
+/*
+!/.gitignore
+!/.gitattributes
+!/*.py
+!/painel.html
+!/requirements.txt
+!/Abrir monitor.bat
+!/LEIA-ME.md
+!/README.md
+!/LICENSE
+!/painel-figma.png
+!/desenho do painel/
+/desenho do painel/*
+!/desenho do painel/*.png

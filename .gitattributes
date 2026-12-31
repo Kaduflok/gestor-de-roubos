@@ -1,0 +1,5 @@
+# Guarda cada arquivo exatamente como está no computador (o .bat precisa do formato do Windows)
+* -text
+*.py diff
+*.html diff
+*.md diff
